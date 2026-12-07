@@ -66,9 +66,19 @@ house: {
 },
 ```
 
-Ce chemin est un exemple technique, aucun fichier photo de maison n’est encore fourni. Tant que `src` ou `alt` est vide, un emplacement explicite est affiché. Une même entrée alimente sa section et la galerie. Pour ajouter une vue, créer une entrée dans `photos`, puis l’ajouter au tableau `gallery` ; aucun JSX à modifier. La photo principale utilise `photos.hero`.
+Ce chemin est un exemple technique, aucun fichier photo de maison n’est encore fourni. Tant que `src` ou `alt` est vide, un emplacement explicite est affiché dans sa section. Pour ajouter une vue à la galerie, créer une entrée dans `photos`, puis l’ajouter à `photos` de l’album concerné dans `galleryAlbums` ; aucun JSX à modifier. La première photo renseignée sert de couverture. Un nouvel espace se crée en ajoutant un album avec son identifiant, son titre, sa description et ses photos. Les albums vides sont masqués ; si tous sont vides, les emplacements d’attente sont affichés. La photo principale utilise `photos.hero`.
 
-Les trois photographies du jardin fournies le 14 novembre 2026 sont intégrées dans `public/images/outdoors/`, au format WebP (1086 × 1448 px). La vue d’ensemble alimente la section Extérieurs. La galerie affiche uniquement les vues renseignées dès qu’il y en a ; sinon, elle conserve les emplacements d’attente. `orientation: "portrait"` y préserve le cadrage vertical complet et `objectPosition` permet de régler le cadrage dans les autres emplacements. Les fichiers sont servis localement par `next/image`, sans stockage Supabase ni nouvelle dépendance.
+Les trois photographies du jardin fournies le 14 novembre 2026 sont intégrées dans `public/images/outdoors/`, au format WebP (1086 × 1448 px). La vue d’ensemble alimente la section Extérieurs et la couverture de l’album « Le jardin ». `objectPosition` permet de régler le cadrage des couvertures. Les fichiers sont servis localement par `next/image`, sans stockage Supabase ni nouvelle dépendance.
+
+Les 17 photographies de la suite Kyoto fournies le 7 décembre 2026 sont intégrées dans `public/images/bedrooms/kyoto/`, au format WebP (1086 × 1448 px). Elles présentent la chambre, le coin salon, les rangements, la salle de bain, la douche et les toilettes. L’album « Suite Kyoto » les regroupe avec la vue d’ensemble en couverture.
+
+Les 9 photographies de la Chambre Double fournies le 7 décembre 2026 sont intégrées dans `public/images/bedrooms/chambre-double/`, au format WebP (1086 × 1448 px). L’album « Chambre Double » présente les lits, le coin bureau, les rangements et les détails de décoration, avec une vue d’ensemble en couverture. Chaque photo possède sa légende, son texte alternatif et son aperçu de chargement.
+
+`components/gallery-albums.tsx` affiche une carte par album, puis un dialogue natif avec la photo entière, son libellé, un compteur et des miniatures. Navigation par boutons, flèches du clavier ou balayage tactile ; fermeture par le bouton, Échap ou clic hors du dialogue. Le focus reste dans l’album ouvert puis revient à sa carte. Les autres photos sont montées uniquement à l’ouverture de l’album, avec les états de chargement et d’erreur ; le cadrage d’origine est conservé dans la visionneuse.
+
+Le chargement utilise de petits aperçus intégrés, sans message ni panneau masquant la photo. Après ajout ou remplacement d’un fichier WebP, lancer `node scripts/generate-photo-previews.mjs` pour actualiser `data/photo-previews.json`. La couverture en grand est préparée au survol ou au focus ; une fois l’album ouvert, seules les deux vues voisines sont anticipées à basse priorité avec le même `srcset` que la photo affichée. Les erreurs de téléchargement restent signalées.
+
+Les cartes s’adaptent à la largeur disponible. La visionneuse occupe l’écran sur téléphone, respecte ses marges de sécurité et propose des commandes d’au moins 48 px. Les légendes disposent d’une hauteur réservée ; sur écran bas en paysage, elles passent à côté de la photo et les miniatures sont masquées. Un défilement reste possible si le contenu dépasse, notamment avec un texte agrandi.
 
 ## Contacts
 

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import type { DomainPhoto as Photo } from "@/data/domain";
 import { Icon } from "@/components/icon";
+import { getPhotoPreview } from "@/lib/photo-previews";
 
 export function DomainPhoto({
   photo,
@@ -21,6 +22,7 @@ export function DomainPhoto({
   const hasPhoto = Boolean(photo.src && photo.alt && failedSrc !== photo.src);
   const failed = Boolean(photo.src && failedSrc === photo.src);
   const loading = hasPhoto && loadedSrc !== photo.src;
+  const preview = getPhotoPreview(photo.src);
   return (
     <figure
       className={`domain-photo media-${variant} ${photo.orientation === "portrait" ? "media-portrait" : ""} ${hasPhoto ? "has-photo" : "is-placeholder"} ${className}`}
@@ -32,6 +34,8 @@ export function DomainPhoto({
             alt={photo.alt}
             fill
             sizes={sizes}
+            placeholder={preview ? "blur" : "empty"}
+            blurDataURL={preview}
             preload={variant === "hero"}
             className="object-cover"
             style={{ objectPosition: photo.objectPosition }}
@@ -39,17 +43,13 @@ export function DomainPhoto({
             onError={() => setFailedSrc(photo.src)}
           />
         )}
-        {(!hasPhoto || loading) && (
+        {!hasPhoto && (
           <div className="media-empty">
             <span className="media-empty-icon">
               <Icon name="camera" />
             </span>
             <p className="media-status">
-              {loading
-                ? "Chargement de la photographie…"
-                : failed
-                  ? "Photographie indisponible"
-                  : "Photographie à venir"}
+              {failed ? "Photographie indisponible" : "Photographie à venir"}
             </p>
           </div>
         )}
