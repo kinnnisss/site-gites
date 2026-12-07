@@ -1,11 +1,16 @@
-import { gallery } from "@/data/domain";
+import { galleryAlbums, galleryPlaceholders } from "@/data/domain";
 import { DomainPhoto } from "@/components/domain-photo";
+import { GalleryAlbums } from "@/components/gallery-albums";
 import { SectionHeading } from "@/components/section-heading";
 
 export function Gallery() {
-  const availablePhotos = gallery.filter((photo) => photo.src && photo.alt);
-  const waitingForPhotos = availablePhotos.length === 0;
-  const displayedPhotos = waitingForPhotos ? gallery : availablePhotos;
+  const albums = galleryAlbums
+    .map((album) => ({
+      ...album,
+      photos: album.photos.filter((photo) => photo.src && photo.alt),
+    }))
+    .filter((album) => album.photos.length > 0);
+  const waitingForPhotos = albums.length === 0;
   return (
     <section
       id="galerie"
@@ -23,20 +28,22 @@ export function Gallery() {
       <p className="section-intro">
         {waitingForPhotos
           ? "Les photographies du domaine seront bientôt disponibles. En attendant, découvrez les espaces qui seront présentés ici."
-          : "Découvrez le domaine au fil des photographies partagées par le propriétaire."}
+          : "Entrez dans chaque espace du domaine : choisissez un album pour découvrir toutes ses photographies."}
       </p>
-      <div className={`gallery-grid ${waitingForPhotos ? "" : "has-photos"}`}>
-        {displayedPhotos.map((photo) => (
-          <DomainPhoto
-            key={photo.id}
-            photo={photo}
-            variant="gallery"
-            sizes={waitingForPhotos
-              ? "(max-width: 767px) calc((100vw - 56px) / 2), (max-width: 1199px) calc((100vw - 88px) / 4), 275px"
-              : "(max-width: 639px) calc(100vw - 40px), (max-width: 1023px) calc((100vw - 56px) / 2), (max-width: 1199px) calc((100vw - 72px) / 3), 376px"}
-          />
-        ))}
-      </div>
+      {waitingForPhotos ? (
+        <div className="gallery-grid">
+          {galleryPlaceholders.map((photo) => (
+            <DomainPhoto
+              key={photo.id}
+              photo={photo}
+              variant="gallery"
+              sizes="(max-width: 767px) calc((100vw - 56px) / 2), (max-width: 1199px) calc((100vw - 88px) / 4), 275px"
+            />
+          ))}
+        </div>
+      ) : (
+        <GalleryAlbums albums={albums} />
+      )}
     </section>
   );
 }
