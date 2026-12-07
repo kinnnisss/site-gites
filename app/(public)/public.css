@@ -821,9 +821,11 @@
     min-width: 0;
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    scrollbar-color: #8b8f80 #20241f;
-    scrollbar-width: thin;
+    scrollbar-width: none;
     scroll-padding-inline: 6px;
+  }
+  .album-thumbnails::-webkit-scrollbar {
+    display: none;
   }
   .album-thumbnail {
     position: relative;
