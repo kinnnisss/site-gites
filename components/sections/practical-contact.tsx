@@ -1,12 +1,12 @@
 import { domain, mapUrl } from "@/data/domain";
 import { SectionHeading } from "@/components/section-heading";
-import { Icon } from "@/components/icon";
+import { Icon, type IconName } from "@/components/icon";
 
 function Address() {
   return (
     <address className="not-italic">
       <span className="block font-serif text-2xl">{domain.address.street}</span>
-      <span className="mt-1 block text-sm leading-6 text-muted">
+      <span className="mt-2 block leading-7 text-muted">
         {domain.address.postalCode} {domain.address.town}
         <br />
         {domain.address.country}
@@ -41,7 +41,7 @@ export function PracticalInfo() {
               <Icon name="clock" />
             </span>
             <h3 className="card-title">Rythme & horaires</h3>
-            <p className="mt-3 text-sm leading-7 text-muted">
+            <p className="body-copy mt-3">
               Les horaires communiqués par le propriétaire pour votre arrivée et
               votre départ.
             </p>
@@ -53,26 +53,22 @@ export function PracticalInfo() {
                 <div key={label} className="schedule-row">
                   <Icon name="clock" className="text-gold" />
                   <div>
-                    <dt className="text-sm font-medium">{label}</dt>
-                    <dd className="mt-1 text-sm leading-6 text-muted">
+                    <dt className="font-medium">{label}</dt>
+                    <dd className="mt-1 leading-7 text-muted">
                       {value}
                     </dd>
                   </div>
                 </div>
               ))}
             </dl>
-            <p className="mt-8 text-sm italic leading-7 text-muted">
-              Pour toute précision sur votre séjour, les moyens de contact
-              seront affichés dès qu’ils seront disponibles.
-            </p>
           </div>
           <div id="localisation" className="editorial-card">
             <span className="icon-tile">
               <Icon name="pin" />
             </span>
             <h3 className="card-title">Localisation & accès</h3>
-            <p className="mt-3 text-sm leading-7 text-muted">
-              Le Domaine Lo Carmahon se situe à Saint-Aulaye-Puymangou, en
+            <p className="body-copy mt-3">
+              Le {domain.name} se situe à Saint-Aulaye-Puymangou, en
               Dordogne.
             </p>
             <div className="address-card">
@@ -99,19 +95,31 @@ export function PracticalInfo() {
   );
 }
 
+type ContactLink = {
+  label: string;
+  value?: string;
+  href: string;
+  icon: IconName;
+  external?: boolean;
+};
+
 export function Contact() {
   const phone = domain.contact.phone.trim();
   const whatsapp = domain.contact.whatsapp.trim();
   const email = domain.contact.email.trim();
-  const links = [
+  const links: ContactLink[] = [
     ...(phone
       ? [
           {
             label: "Téléphone",
-            value: phone,
+            value: domain.contact.phoneDisplay.trim() || phone,
             href: `tel:${phone.replace(/[\s().-]/g, "")}`,
+            icon: "phone" as const,
           },
         ]
+      : []),
+    ...(email
+      ? [{ label: "E-mail", value: email, href: `mailto:${email}`, icon: "gmail" as const }]
       : []),
     ...(whatsapp
       ? [
@@ -119,11 +127,16 @@ export function Contact() {
             label: "WhatsApp",
             value: whatsapp,
             href: `https://wa.me/${whatsapp.replace(/\D/g, "")}`,
+            icon: "phone" as const,
+            external: true,
           },
         ]
       : []),
-    ...(email
-      ? [{ label: "E-mail", value: email, href: `mailto:${email}` }]
+    ...(domain.contact.facebook
+      ? [{ label: "Facebook", href: domain.contact.facebook, icon: "facebook" as const, external: true }]
+      : []),
+    ...(domain.contact.instagram
+      ? [{ label: "Instagram", href: domain.contact.instagram, icon: "instagram" as const, external: true }]
       : []),
   ];
   return (
@@ -137,27 +150,37 @@ export function Contact() {
         <div>
           <p className="eyebrow">Échanger avec nous</p>
           <h2 id="contact-title" className="contact-title">
-            Prendre contact
-            <br />
-            avec le domaine
+            Parlons de votre séjour
           </h2>
           {links.length > 0 ? (
-            <ul className="mt-7 flex flex-wrap gap-4">
+            <ul className="contact-methods">
               {links.map((link) => (
-                <li key={link.label}>
-                  <a href={link.href} className="contact-method">
-                    <span className="font-semibold">{link.label}</span>
-                    <span className="mt-1 break-all">{link.value}</span>
+                <li key={link.label} className={link.value ? "contact-direct" : undefined}>
+                  <a
+                    href={link.href}
+                    className="contact-method"
+                    target={link.external ? "_blank" : undefined}
+                    rel={link.external ? "noopener noreferrer" : undefined}
+                  >
+                    <span className="contact-icon"><Icon name={link.icon} /></span>
+                    <span className="contact-text">
+                      <span className={link.value ? "contact-label" : "contact-social-label"}>{link.label}</span>
+                      {link.value && <span className="contact-value">{link.value}</span>}
+                      {link.external && <span className="sr-only"> (nouvel onglet)</span>}
+                    </span>
+                    {link.external && <span className="contact-external" aria-hidden="true">↗</span>}
                   </a>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-5 max-w-xl text-sm leading-7 text-white/90">
-              Les coordonnées du propriétaire seront prochainement disponibles
-              ici pour toute question sur le domaine ou un séjour. Merci de
-              votre patience.
-            </p>
+            <div className="contact-waiting">
+              <p className="font-medium">Coordonnées à venir</p>
+              <p className="mt-2 leading-7">
+                Les moyens de contact seront ajoutés ici dès qu’ils seront
+                disponibles, pour échanger sur le domaine et votre séjour.
+              </p>
+            </div>
           )}
           <p className="contact-note">
             <Icon name="shield" />
@@ -167,14 +190,14 @@ export function Contact() {
         <div className="contact-address">
           <p className="eyebrow">Nous retrouver</p>
           <p className="mt-3 font-serif text-2xl">{domain.name}</p>
-          <p className="mt-2 text-xs leading-6">
+          <p className="mt-3 leading-7">
             {domain.address.street}
             <br />
             {domain.address.postalCode} {domain.address.town}
           </p>
           <a
             href="#localisation"
-            className="mt-5 inline-flex min-h-11 items-center gap-3 text-xs underline underline-offset-4"
+            className="mt-5 inline-flex min-h-12 items-center gap-3 underline underline-offset-4"
           >
             Situer le domaine <span aria-hidden="true">↗</span>
           </a>
